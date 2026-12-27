@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why Loot Drops Feel Rigged</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 20px; background: #111; color: #eee; }
+        button { font-size: 1.1rem; padding: 12px 20px; border-radius: 8px; border: none; background: #ffcc00; cursor: pointer; }
+        #result { font-size: 1.3rem; margin-top: 16px; min-height: 1.5em; }
+    </style>
+</head>
+<body>
+    <h1>Why Loot Drops Feel Rigged</h1>
+
+    <p>YOUR HOOK GOES HERE</p>
+
+    <button id="openBtn">Open a chest</button>
+    <button id="resetBtn">Start over</button>
+    <p>Chests opened: <span id="count">0</span></p>
+    <p id="result"></p>
+
+    <script>
+        const DROP_RATE = 0.05; // 5% chance
+        let opened = 0;
+        let found = false;
+
+        const countEl = document.getElementById("count");
+        const resultEl = document.getElementById("result");
+
+        document.getElementById("openBtn").addEventListener("click", () => {
+            if (found) return;
+            opened++;
+            countEl.textContent = opened;
+            if (Math.random() < DROP_RATE) {
+                found = true;
+                resultEl.textContent = "Rare item! It took " + opened + " chests.";
+            } else {
+                resultEl.textContent = "Nothing. Try again.";
+            }
+        });
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            opened = 0;
+            found = false;
+            countEl.textContent = 0;
+            resultEl.textContent = "";
+        });
+    </script>
+</body>
+</html>
