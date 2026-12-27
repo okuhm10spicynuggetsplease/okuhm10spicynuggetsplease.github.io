@@ -4,46 +4,115 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Why Loot Drops Feel Rigged</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
     <style>
-        body { font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 20px; background: #111; color: #eee; }
-        button { font-size: 1.1rem; padding: 12px 20px; border-radius: 8px; border: none; background: #ffcc00; cursor: pointer; }
-        #result { font-size: 1.3rem; margin-top: 16px; min-height: 1.5em; }
+        body {
+            font-family: Georgia, "Times New Roman", serif;
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background: #1b2a33;
+            color: #f3e3c3;
+        }
+        h1 { color: #e8b04a; letter-spacing: 1px; font-family: "Anton", sans-serif; text-transform: uppercase; font-weight: normal; }
+        .card {
+            background: #f3e3c3;
+            color: #3b2a1a;
+            border: 4px solid #7a4e2a;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        #chestBtn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        #chestBtn img { width: 220px; max-width: 100%; transition: transform 0.1s; }
+        #chestBtn:hover img { transform: scale(1.05); }
+        #chestBtn:disabled { cursor: default; opacity: 0.6; }
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0); }
+            20% { transform: rotate(-8deg); }
+            40% { transform: rotate(8deg); }
+            60% { transform: rotate(-5deg); }
+            80% { transform: rotate(5deg); }
+        }
+        #resetBtn {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 2px solid #7a4e2a;
+            background: #e8b04a;
+            color: #3b2a1a;
+            cursor: pointer;
+        }
+        #result { font-size: 1.3rem; margin-top: 12px; min-height: 1.5em; font-weight: bold; }
+        .gold { color: #b8860b; }
     </style>
 </head>
 <body>
     <h1>Why Loot Drops Feel Rigged</h1>
 
-    <p>YOUR HOOK GOES HERE</p>
+    <!-- Section 1: Hook -->
+    <p>(Click the chest to start)</p>
 
-    <button id="openBtn">Open a chest</button>
-    <button id="resetBtn">Start over</button>
-    <p>Chests opened: <span id="count">0</span></p>
-    <p id="result"></p>
+    <div class="card">
+        <button id="chestBtn" aria-label="Open the chest">
+            <img id="chestImg" src="chest.png" alt="Treasure chest">
+        </button>
+        <p>Chests opened: <span id="count">0</span></p>
+        <p id="result"></p>
+        <button id="resetBtn">Start over</button>
+    </div>
 
     <script>
-        const DROP_RATE = 0.05; // 5% chance
+        const DROP_RATE = 0.05; // 5% chance of the pirate token
+
+        // What to display when the token is found or not found
+        const FOUND_TEXT = "You didn't quit! ({n} chests)";
+        const MISS_TEXT = " 99% of gamblers quit before winning big";
+
         let opened = 0;
         let found = false;
 
+        const chestBtn = document.getElementById("chestBtn");
+        const chestImg = document.getElementById("chestImg");
         const countEl = document.getElementById("count");
         const resultEl = document.getElementById("result");
 
-        document.getElementById("openBtn").addEventListener("click", () => {
+        chestBtn.addEventListener("click", () => {
             if (found) return;
+
+            // restart the shake animation each click
+            chestImg.classList.remove("shake");
+            void chestImg.offsetWidth;
+            chestImg.classList.add("shake");
+
             opened++;
             countEl.textContent = opened;
+
             if (Math.random() < DROP_RATE) {
                 found = true;
-                resultEl.textContent = "Rare item! It took " + opened + " chests.";
+                chestBtn.disabled = true;
+                resultEl.className = "gold";
+                resultEl.textContent = FOUND_TEXT.replace("{n}", opened);
             } else {
-                resultEl.textContent = "Nothing. Try again.";
+                resultEl.className = "";
+                resultEl.textContent = MISS_TEXT;
             }
         });
 
         document.getElementById("resetBtn").addEventListener("click", () => {
             opened = 0;
             found = false;
+            chestBtn.disabled = false;
             countEl.textContent = 0;
+            resultEl.className = "";
             resultEl.textContent = "";
         });
     </script>
