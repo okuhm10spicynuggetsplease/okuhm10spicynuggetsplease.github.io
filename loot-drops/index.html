@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Why Loot Drops Feel Rigged</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: Georgia, "Times New Roman", serif;
@@ -53,8 +53,10 @@
         }
         #result { font-size: 1.3rem; margin-top: 12px; min-height: 1.5em; font-weight: bold; }
         .gold { color: #b8860b; }
+        .bigBtn { font-family: inherit; font-size: 1rem; padding: 10px 18px; border-radius: 8px; border: 2px solid #7a4e2a; background: #e8b04a; color: #3b2a1a; cursor: pointer; }
     </style>
 </head>
+
 <body>
     <h1>Why Loot Drops Feel Rigged</h1>
 
@@ -63,11 +65,25 @@
 
     <div class="card">
         <button id="chestBtn" aria-label="Open the chest">
+            <p class="explain">A 5% drop rate on one chest means you have a 1 in 20 chance of getting the item. It does not mean you are guaranteed to get it by your 20th try. Opening a bunch of empty chests does not make the next one more likely either. The game does not remember your bad luck, so every single chest starts fresh at 5%.</p>
             <img id="chestImg" src="chest.png" alt="Treasure chest">
         </button>
         <p>Chests opened: <span id="count">0</span></p>
+        <p id="odds"></p>
+        <p class="explain">The odds number under the counter keeps going up because it tracks your whole run, not just the next chest. It shows the chance that you have found the item at least once so far. The math takes 100% and subtracts the chance you missed every single time: <code>1 - 0.95<sup>n</sup></code>, where <i>n</i> is how many chests you opened.</p>
         <p id="result"></p>
         <button id="resetBtn">Start over</button>
+        <p class="explain">What surprised me most is that after 20 chests, about 36% of players still have nothing. Even though 1 in 20 makes it feel like you should definitely have it by try 20, missing out is actually pretty common. That is why drops can feel rigged even when they are totally fair. Our brains expect averages to act like promises, so getting unlucky feels like the game is messing with us.</p>
+    </div>
+
+    <!-- Section 2: Fleet of 1,000 pirates -->
+    <h2>Who's the Unluckiest Pirate?</h2>
+    <p>What if we sent out 1,000 pirates to find the token?</p>
+
+    <div class="card">
+        <button id="simBtn" class="bigBtn">Send out 1,000 pirates</button>
+        <canvas id="chart" width="800" height="400" style="max-width: 100%;"></canvas>
+        <p id="simStats"></p>
     </div>
 
     <script>
@@ -76,6 +92,8 @@
         // What to display when the token is found or not found
         const FOUND_TEXT = "You didn't quit! ({n} chests)";
         const MISS_TEXT = " 99% of gamblers quit before winning big";
+        const ODDS_TEXT = "{p}% of players found the token"; // {p} becomes the real odds
+const oddsEl = document.getElementById("odds");
 
         let opened = 0;
         let found = false;
@@ -83,6 +101,8 @@
         const chestBtn = document.getElementById("chestBtn");
         const chestImg = document.getElementById("chestImg");
         const countEl = document.getElementById("count");
+        const p = (1 - Math.pow(1 - DROP_RATE, opened)) * 100;
+oddsEl.textContent = ODDS_TEXT.replace("{p}", p.toFixed(1));
         const resultEl = document.getElementById("result");
 
         chestBtn.addEventListener("click", () => {
@@ -95,6 +115,8 @@
 
             opened++;
             countEl.textContent = opened;
+            const p = (1 - Math.pow(1 - DROP_RATE, opened)) * 100;
+            oddsEl.textContent = ODDS_TEXT.replace("{p}", p.toFixed(1));
 
             if (Math.random() < DROP_RATE) {
                 found = true;
@@ -114,6 +136,66 @@
             countEl.textContent = 0;
             resultEl.className = "";
             resultEl.textContent = "";
+            oddsEl.textContent = ODDS_TEXT.replace("{p}", "0.0");
+        });
+    </script>
+
+    <script>
+        const PIRATES = 1000;
+        const FLEET_RATE = 1 / 137500;
+        const BUCKET = 50000;
+        const MAX_BUCKETS = 10; // last bar is "91+"
+
+        function chestsUntilToken() {
+    return Math.ceil(Math.log(1 - Math.random()) / Math.log(1 - FLEET_RATE));
+}
+
+       function drawChart(counts) {
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    const pad = 30;
+    const barW = (w - pad * 2) / counts.length;
+    const maxCount = Math.max(...counts);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = "12px Georgia";
+    ctx.textAlign = "center";
+
+    counts.forEach((c, i) => {
+        const barH = (c / maxCount) * (h - pad * 2);
+        const x = pad + i * barW;
+        const y = h - pad - barH;
+
+        ctx.fillStyle = "#7a4a2a";
+        ctx.fillRect(x + 4, y, barW - 8, barH);
+
+        ctx.fillStyle = "#3b2a1a";
+        ctx.fillText(c, x + barW / 2, y - 4);
+
+        const start = i * BUCKET / 1000;
+        const label = i === counts.length - 1 ? start + "k+" : start + "k-" + (start + BUCKET / 1000) + "k";
+        ctx.fillText(label, x + barW / 2, h - pad + 16);
+    });
+}
+
+        document.getElementById("simBtn").addEventListener("click", () => {
+            const counts = new Array(MAX_BUCKETS).fill(0);
+            let total = 0;
+            let worst = 0;
+
+            for (let p = 0; p < PIRATES; p++) {
+                const n = chestsUntilToken();
+                total += n;
+                if (n > worst) worst = n;
+                const b = Math.min(Math.floor((n - 1) / BUCKET), MAX_BUCKETS - 1);
+                counts[b]++;
+            }
+
+            drawChart(counts);
+            document.getElementById("simStats").textContent =
+                "Average: " + (total / PIRATES).toFixed(1) + " chests. Unluckiest pirate: " + worst + " chests.";
         });
     </script>
 </body>
