@@ -80,10 +80,25 @@
     <h2>Who's the Unluckiest Pirate?</h2>
     <p>What if we sent out 1,000 pirates to find the token?</p>
 
+    
     <div class="card">
+
         <button id="simBtn" class="bigBtn">Send out 1,000 pirates</button>
         <canvas id="chart" width="800" height="400" style="max-width: 100%;"></canvas>
         <p id="simStats"></p>
+
+        <!-- 1. How to read the chart -->
+        <p class="explain">Each bar shows how many pirates (out of 1,000) found the token within that range of chests. When you click the button, check the average under your chart: it usually lands close to the true average of 137,500 chests.</p>
+
+        <!-- 2. Why the first bar is tallest -->
+        <p class="explain">The first bar (0k to 50k) is always the tallest because all 1,000 pirates start there. As soon as someone gets lucky and finds the token, they stop opening chests, so fewer pirates remain for the later bars. Usually, about 30% of your pirates will finish in that very first bar.</p>
+
+        <!-- 3. The long tail -->
+        <p class="explain">The long tail on the right happens because every chest starts fresh with no memory of past tries. Their chance on the next chest is always the exact same 1 in 137,500. When 1,000 pirates all play at once, a small chunk is bound to keep missing by pure chance, which is why you will usually see around 40 unlucky pirates still going past 450,000 chests.</p>
+
+        <!-- 4. Real odds + unluckiest pirate -->
+        <p class="explain">For a real player, 1 in 137,500 feels almost impossible to hit on purpose. Opening 1,000 chests only gives you a 0.72% chance of finding it, so you could grind for a very long time and still see nothing. Check the unluckiest pirate number under your own chart: it will probably be way higher than the average, yet nobody cheated them. With random luck and 1,000 players, someone is always going to get stuck on the far end.</p>
+
     </div>
 
     <script>
